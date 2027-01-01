@@ -115,6 +115,8 @@ class NewznabProvider(NZBProvider):
         if not self.params and all(provider not in self.url for provider in self.providers_without_caps):
             self.get_capabilities(just_params=True)
 
+        match_indexer = {}
+
         # Search Params
         search_params = {
             't': 'search',
@@ -183,9 +185,10 @@ class NewznabProvider(NZBProvider):
                 if any(param in search_params for param in itervalues(INDEXERS_PARAM)):
                     break
 
-        # Reprocess but now use force_query = True if there are no results
-        if not results and not force_query:
-            return self.search(search_strings, ep_obj=ep_obj, force_query=True)
+        # Also search using the search string, if searching by id didn't return any results,
+        # or if a manual search has been started.
+        if match_indexer and not force_query and (not results or manual_search):
+            results += self.search(search_strings, ep_obj=ep_obj, force_query=True)
 
         return results
 
